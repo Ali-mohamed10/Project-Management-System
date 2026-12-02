@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var stats = (DashboardStatsDto)ViewBag.Stats;
+    var projectProgress = (IReadOnlyList<ProjectProgressDto>)ViewBag.ProjectProgress;
+    var recentActivity = (IReadOnlyList<RecentActivityDto>)ViewBag.RecentActivity;
+}
+
+<div class="page-header">
+    <h2>Dashboard</h2>
+    <a asp-controller="Projects" asp-action="Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> New Project
+    </a>
+</div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="mb-3">Task Status Overview</h6>
+                <canvas id="taskStatusChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="mb-3">Completion Trend (14 days)</h6>
+                <canvas id="completionTrendChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="mb-3">Recent Activity</h6>
+                @if (!recentActivity.Any())
+                {
+                    <p class="text-muted small mb-0">No recent activity.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var a in recentActivity)
+                        {
+                            <li class="d-flex gap-2 mb-3">
+                                <span class="avatar-circle" style="width:32px;height:32px;font-size:0.8rem;flex-shrink:0;">
+                                    @(a.UserFullName.Length > 0 ? a.UserFullName.Substring(0, 1) : "?")
+                                </span>
+                                <div>
+                                    <div class="small"><strong>@a.UserFullName</strong> @a.Description</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">@a.CreatedAt.ToString("MMM dd, HH:mm")</div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
