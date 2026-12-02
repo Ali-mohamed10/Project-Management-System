@@ -1,6 +1,6 @@
 # TaskFlow
 
-[![CI](https://github.com/salmantawfeeq/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/salmantawfeeq/TaskFlow/actions/workflows/ci.yml)
+[![CI](https://github.com/Ali-mohamed10/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/Ali-mohamed10/TaskFlow/actions/workflows/ci.yml)
 
 A full-stack task and project management system built with **ASP.NET Core 8** and **SQL Server**, structured with Clean Architecture.
 
@@ -44,7 +44,7 @@ C#, ASP.NET Core MVC, Entity Framework Core 8, SQL Server, ASP.NET Core Identity
 Prerequisites: .NET 8 SDK and SQL Server (the default configuration uses SQL Server LocalDB, which ships with Visual Studio).
 
 ```bash
-git clone https://github.com/salmantawfeeq/TaskFlow.git
+git clone https://github.com/Ali-mohamed10/TaskFlow.git
 cd TaskFlow
 dotnet restore
 dotnet build
@@ -70,5 +70,5 @@ Build and tests run automatically on every push through GitHub Actions.
 
 ## Author
 
-**Salman Tawfiq** - .NET Developer, Riyadh, Saudi Arabia
-[LinkedIn](https://www.linkedin.com/in/salmantawfiq) | [Portfolio](https://salmantawfiq.com)
+**Ali Mohamed** - .NET Developer
+[LinkedIn](https://www.linkedin.com/in/ali-mohamed-10ali) | [Portfolio](https://ali-dev400.vercel.app/)
