@@ -12,9 +12,12 @@ public class AccountController : Controller
 {
     private readonly IAuthService _authService;
 
-    public AccountController(IAuthService authService)
+    private readonly IWebHostEnvironment _environment;
+
+    public AccountController(IAuthService authService, IWebHostEnvironment environment)
     {
         _authService = authService;
+        _environment = environment;
     }
 
     [HttpGet]
@@ -49,7 +52,7 @@ public class AccountController : Controller
         }
 
         var tokenResult = await _authService.GenerateEmailConfirmationTokenAsync(result.Data!);
-        if (tokenResult.Succeeded)
+        if (_environment.IsDevelopment() && tokenResult.Succeeded)
         {
             var confirmationLink = Url.Action(
                 nameof(ConfirmEmail), "Account",
@@ -153,7 +156,7 @@ public class AccountController : Controller
 
         // Always show the same confirmation regardless of whether the
         // email exists, to prevent user enumeration attacks.
-        if (tokenResult.Succeeded)
+        if (_environment.IsDevelopment() && tokenResult.Succeeded)
         {
             var resetLink = Url.Action(
                 nameof(ResetPassword), "Account",
