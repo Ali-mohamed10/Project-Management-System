@@ -30,6 +30,7 @@ public class ProjectsController : Controller
 
     public async Task<IActionResult> Index(ProjectFilterDto filter)
     {
+        filter.AccessibleByUserId = User.IsInRole("Admin") ? null : CurrentUserId;
         var result = await _projectService.GetFilteredAsync(filter);
         var categories = await _uow.Categories.Query().Where(c => c.IsActive).ToListAsync();
 
