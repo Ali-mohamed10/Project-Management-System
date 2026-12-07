@@ -116,7 +116,7 @@
                 {
                     <div class="d-flex align-items-center gap-2 mb-2 small">
                         <i class="fa-solid fa-paperclip text-muted"></i>
-                        <a href="~/@attachment.FilePath" target="_blank" class="text-truncate">@attachment.FileName</a>
+                        <a asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id" class="text-truncate">@attachment.FileName</a>
                     </div>
                 }
                 <form asp-controller="Attachments" asp-action="UploadForTask" asp-route-taskId="@Model.Id" method="post" enctype="multipart/form-data" class="mt-2">
