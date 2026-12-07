@@ -84,8 +84,11 @@ public class TasksController : Controller
         var rangeStart = DateTime.UtcNow.AddMonths(-1);
         var rangeEnd = DateTime.UtcNow.AddMonths(2);
 
+        var projects = await GetAccessibleProjectsAsync();
+        var allowedIds = projects.Select(p => p.Id).ToHashSet();
+        if (projectId.HasValue && !allowedIds.Contains(projectId.Value)) return NotFound();
         var tasks = await _taskService.GetCalendarTasksAsync(projectId, rangeStart, rangeEnd);
-        var projects = await _projectService.GetLookupListAsync();
+        tasks = tasks.Where(t => allowedIds.Contains(t.ProjectId)).ToList();
 
         return View(new CalendarViewModel
         {
@@ -308,6 +311,15 @@ public class TasksController : Controller
         return Json(new { success = result.Succeeded, errors = result.Errors });
     }
 
+    private async Task<IReadOnlyList<(int Id, string Name)>> GetAccessibleProjectsAsync()
+    {
+        var userId = CurrentUserId;
+        var admin = User.IsInRole("Admin");
+        return await _uow.Projects.Query().Where(p => !p.IsArchived &&
+            (admin || p.OwnerId == userId || p.Members.Any(m => m.UserId == userId)))
+            .OrderBy(p => p.Name).Select(p => new ValueTuple<int, string>(p.Id, p.Name)).ToListAsync();
+    }
+
     private Task<bool> CanAccessProjectAsync(int id)
     {
         var userId = CurrentUserId;
@@ -327,7 +339,7 @@ public class TasksController : Controller
 
     private async Task PopulateDropdownsAsync(TaskFormViewModel vm)
     {
-        var projects = await _projectService.GetLookupListAsync();
+        var projects = await GetAccessibleProjectsAsync();
         vm.Projects = projects.ToList();
 
         var users = _userManager.Users.Where(u => u.IsActive).ToList();
