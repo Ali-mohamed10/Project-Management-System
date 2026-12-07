@@ -1,6 +1,6 @@
 # TaskFlow
 
-[![CI](https://github.com/Ali-mohamed10/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/Ali-mohamed10/TaskFlow/actions/workflows/ci.yml)
+[![CI](https://github.com/Ali-mohamed10/Project-Management-System/actions/workflows/ci.yml/badge.svg)](https://github.com/Ali-mohamed10/Project-Management-System/actions/workflows/ci.yml)
 
 A full-stack task and project management system built with **ASP.NET Core 8** and **SQL Server**, structured with Clean Architecture.
 
@@ -44,8 +44,8 @@ C#, ASP.NET Core MVC, Entity Framework Core 8, SQL Server, ASP.NET Core Identity
 Prerequisites: .NET 8 SDK and SQL Server (the default configuration uses SQL Server LocalDB, which ships with Visual Studio).
 
 ```bash
-git clone https://github.com/Ali-mohamed10/TaskFlow.git
-cd TaskFlow
+git clone https://github.com/Ali-mohamed10/Project-Management-System.git
+cd Project-Management-System
 dotnet restore
 dotnet build
 dotnet test
@@ -66,7 +66,7 @@ The seeder creates a set of demo users so every role can be explored straight aw
 
 The data model is documented in the [ER diagram](docs/ER-Diagram.md).
 
-Build and tests run automatically on every push through GitHub Actions.
+Build and test commands are configured in GitHub Actions. Email delivery is simulated through database logs; do not deploy demo accounts or expose this application publicly without a production security review.
 
 ## Author
 
