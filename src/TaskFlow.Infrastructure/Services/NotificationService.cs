@@ -22,7 +22,7 @@ public class NotificationService : INotificationService
 
     public async Task<IReadOnlyList<NotificationDto>> GetForUserAsync(string userId, bool unreadOnly = false)
     {
-        var query = _context.Notifications.Where(n => n.UserId == userId);
+        var query = _context.Notifications.AsNoTracking().Where(n => n.UserId == userId);
         if (unreadOnly)
         {
             query = query.Where(n => !n.IsRead);
