@@ -60,7 +60,8 @@ public class ReportsController : Controller
     public async Task<IActionResult> ExportPdf(string reportType, ReportFilterDto filter)
     {
         if (filter.StartDate > filter.EndDate) return BadRequest("Invalid date range.");
-        if (!User.IsInRole("Admin") && !await CanManageReportAsync(filter.ProjectId)) return Forbid();
+        if (reportType is not ("CompletedTasks" or "Productivity" or "EmployeePerformance")) return BadRequest("Invalid report type.");
+        if (!User.IsInRole("Admin") && (!filter.ProjectId.HasValue || !await CanManageReportAsync(filter.ProjectId))) return Forbid();
         var bytes = await _reportService.ExportToPdfAsync(reportType, filter);
         return File(bytes, "application/pdf", $"{reportType}_Report_{DateTime.UtcNow:yyyyMMdd}.pdf");
     }
@@ -69,7 +70,8 @@ public class ReportsController : Controller
     public async Task<IActionResult> ExportExcel(string reportType, ReportFilterDto filter)
     {
         if (filter.StartDate > filter.EndDate) return BadRequest("Invalid date range.");
-        if (!User.IsInRole("Admin") && !await CanManageReportAsync(filter.ProjectId)) return Forbid();
+        if (reportType is not ("CompletedTasks" or "Productivity" or "EmployeePerformance")) return BadRequest("Invalid report type.");
+        if (!User.IsInRole("Admin") && (!filter.ProjectId.HasValue || !await CanManageReportAsync(filter.ProjectId))) return Forbid();
         var bytes = await _reportService.ExportToExcelAsync(reportType, filter);
         return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"{reportType}_Report_{DateTime.UtcNow:yyyyMMdd}.xlsx");
     }
