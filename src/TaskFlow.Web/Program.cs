@@ -39,6 +39,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Session (used for transient UI state e.g. Kanban filter memory)
+builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromHours(2);
@@ -71,7 +72,8 @@ app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/uploads"))
+    if (context.Request.Path.StartsWithSegments("/uploads") &&
+        !context.Request.Path.StartsWithSegments("/uploads/avatars"))
     {
         context.Response.StatusCode = 404;
         return;
