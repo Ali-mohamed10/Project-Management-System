@@ -39,9 +39,9 @@ public class NotificationService : INotificationService
     public async Task<int> GetUnreadCountAsync(string userId) =>
         await _context.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead);
 
-    public async Task MarkAsReadAsync(int notificationId)
+    public async Task MarkAsReadAsync(int notificationId, string userId)
     {
-        var notification = await _context.Notifications.FindAsync(notificationId);
+        var notification = await _context.Notifications.FirstOrDefaultAsync(n => n.Id == notificationId && n.UserId == userId);
         if (notification == null || notification.IsRead) return;
 
         notification.IsRead = true;
