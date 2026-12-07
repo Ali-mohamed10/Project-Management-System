@@ -97,7 +97,7 @@ using (var scope = app.Services.CreateScope())
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-        await DatabaseSeeder.SeedAsync(context, userManager, roleManager);
+        await DatabaseSeeder.SeedAsync(context, userManager, roleManager, app.Environment.IsDevelopment());
     }
     catch (Exception ex)
     {
