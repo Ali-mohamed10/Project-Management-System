@@ -11,11 +11,16 @@ public static class DatabaseSeeder
     public static async Task SeedAsync(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole> roleManager)
+        RoleManager<IdentityRole> roleManager, bool seedDemoData = false)
     {
         await context.Database.MigrateAsync();
 
         await SeedRolesAsync(roleManager);
+        if (!seedDemoData)
+        {
+            await SeedSystemSettingsAsync(context);
+            return;
+        }
         var users = await SeedUsersAsync(userManager);
         var departments = await SeedDepartmentsAsync(context);
         var teams = await SeedTeamsAsync(context, departments, users);
