@@ -14,11 +14,13 @@ public class AttachmentsController : Controller
     private readonly IAttachmentService _attachmentService;
 
     private readonly ApplicationDbContext _context;
+    private readonly IWebHostEnvironment _environment;
 
-    public AttachmentsController(IAttachmentService attachmentService, ApplicationDbContext context)
+    public AttachmentsController(IAttachmentService attachmentService, ApplicationDbContext context, IWebHostEnvironment environment)
     {
         _attachmentService = attachmentService;
         _context = context;
+        _environment = environment;
     }
 
     private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -62,6 +64,29 @@ public class AttachmentsController : Controller
             ? RedirectToAction("Details", "Projects", new { id = returnId })
             : RedirectToAction("Details", "Tasks", new { id = returnId });
     }
+    [HttpGet]
+    public async Task<IActionResult> Download(int id)
+    {
+        var attachment = await _context.Attachments.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id);
+        if (attachment == null) return NotFound();
+        var allowed = attachment.TaskItemId is int taskId
+            ? await CanAccessTaskAsync(taskId)
+            : attachment.ProjectId is int projectId && await CanAccessProjectAsync(projectId);
+        if (!allowed) return NotFound();
+
+        var root = Path.GetFullPath(Path.Combine(_environment.ContentRootPath, "App_Data", "uploads"));
+        var relative = attachment.FilePath.Replace('\\', '/');
+        if (!relative.StartsWith("uploads/", StringComparison.Ordinal)) return NotFound();
+        var fullPath = Path.GetFullPath(Path.Combine(root, relative["uploads/".Length..]));
+        var prefix = root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (!fullPath.StartsWith(prefix, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
+            || !System.IO.File.Exists(fullPath)) return NotFound();
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers["Cache-Control"] = "private, no-store";
+        return PhysicalFile(fullPath, "application/octet-stream", attachment.FileName);
+    }
+
     private Task<bool> CanAccessProjectAsync(int id)
     {
         var userId = CurrentUserId;
