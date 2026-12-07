@@ -21,7 +21,7 @@ builder.Host.UseSerilog();
 // MVC + Razor
 builder.Services.AddControllersWithViews();
 
-var uploadsRootPath = Path.Combine(builder.Environment.WebRootPath ?? "wwwroot", "uploads");
+var uploadsRootPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads");
 Directory.CreateDirectory(uploadsRootPath);
 
 builder.Services.AddInfrastructure(builder.Configuration, uploadsRootPath);
@@ -69,6 +69,15 @@ else
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/uploads"))
+    {
+        context.Response.StatusCode = 404;
+        return;
+    }
+    await next();
+});
 app.UseStaticFiles();
 
 app.UseRouting();
