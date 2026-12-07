@@ -72,3 +72,12 @@ Build and test commands are configured in GitHub Actions. Email delivery is simu
 
 **Ali Mohamed** - .NET Developer
 [LinkedIn](https://www.linkedin.com/in/ali-mohamed-10ali) | [Portfolio](https://ali-dev400.vercel.app/)
+
+
+## Upgrade notes: private attachments
+
+Before deploying this version, back up the database and existing uploads. Stop the application and copy the contents of `src/TaskFlow.Web/wwwroot/uploads/` into `src/TaskFlow.Web/App_Data/uploads/`, preserving the projects/tasks subdirectories and filenames. Verify authorized downloads before removing the old copies. Existing database attachment paths do not need to change. Keep App_Data on persistent storage and outside the public web root.
+
+Demo accounts are seeded only in Development. Existing demo accounts are not removed automatically; review and disable them before production deployment. Provision a production administrator securely.
+
+Run `dotnet build` and `dotnet test` before deploying. Unit tests do not replace end-to-end authorization testing.
