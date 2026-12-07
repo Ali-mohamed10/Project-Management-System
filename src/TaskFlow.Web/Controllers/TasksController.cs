@@ -35,6 +35,7 @@ public class TasksController : Controller
 
     public async Task<IActionResult> Kanban(int projectId)
     {
+        if (!await CanAccessProjectAsync(projectId)) return NotFound();
         var project = await _projectService.GetDetailAsync(projectId);
         if (project == null)
         {
@@ -58,6 +59,8 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MoveTask([FromBody] MoveTaskRequest request)
     {
+        if (request == null || !Enum.IsDefined(request.NewStatus) || request.NewBoardOrder < 0) return BadRequest();
+        if (!await CanAccessTaskAsync(request.TaskId)) return NotFound();
         var result = await _taskService.MoveTaskAsync(new MoveTaskDto
         {
             TaskId = request.TaskId,
@@ -101,6 +104,7 @@ public class TasksController : Controller
 
     public async Task<IActionResult> Details(int id)
     {
+        if (!await CanAccessTaskAsync(id)) return NotFound();
         var task = await _taskService.GetDetailAsync(id);
         if (task == null)
         {
@@ -112,6 +116,7 @@ public class TasksController : Controller
 
     public async Task<IActionResult> Create(int projectId)
     {
+        if (!await CanAccessProjectAsync(projectId)) return NotFound();
         var vm = new TaskFormViewModel { ProjectId = projectId };
         await PopulateDropdownsAsync(vm);
         return View(vm);
@@ -121,6 +126,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TaskFormViewModel vm)
     {
+        if (!await CanAccessProjectAsync(vm.ProjectId)) return NotFound();
         if (!ModelState.IsValid)
         {
             await PopulateDropdownsAsync(vm);
@@ -154,6 +160,7 @@ public class TasksController : Controller
 
     public async Task<IActionResult> Edit(int id)
     {
+        if (!await CanAccessTaskAsync(id)) return NotFound();
         var task = await _taskService.GetDetailAsync(id);
         if (task == null)
         {
@@ -179,6 +186,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(TaskFormViewModel vm)
     {
+        if (!await CanAccessTaskAsync(vm.Id)) return NotFound();
         if (!ModelState.IsValid)
         {
             await PopulateDropdownsAsync(vm);
@@ -210,6 +218,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id, int projectId)
     {
+        if (!await CanAccessTaskAsync(id)) return NotFound();
         await _taskService.DeleteAsync(id, CurrentUserId);
         TempData["StatusMessage"] = "Task deleted.";
         return RedirectToAction(nameof(Kanban), new { projectId });
@@ -219,6 +228,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AssignUser(int taskId, string userId)
     {
+        if (!await CanAccessTaskAsync(taskId)) return NotFound();
         var result = await _taskService.AssignUserAsync(taskId, userId, CurrentUserId);
         return Json(new { success = result.Succeeded, errors = result.Errors });
     }
@@ -227,6 +237,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UnassignUser(int taskId, string userId)
     {
+        if (!await CanAccessTaskAsync(taskId)) return NotFound();
         var result = await _taskService.UnassignUserAsync(taskId, userId);
         return Json(new { success = result.Succeeded, errors = result.Errors });
     }
@@ -235,6 +246,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddChecklistItem(int taskId, string text)
     {
+        if (!await CanAccessTaskAsync(taskId)) return NotFound();
         var result = await _taskService.AddChecklistItemAsync(taskId, text);
         return Json(new { success = result.Succeeded, id = result.Data, errors = result.Errors });
     }
@@ -259,6 +271,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(int taskId, string content, int? parentCommentId)
     {
+        if (!await CanAccessTaskAsync(taskId)) return NotFound();
         var result = await _taskService.AddCommentAsync(taskId, CurrentUserId, content, parentCommentId);
         return Json(new { success = result.Succeeded, id = result.Data, errors = result.Errors });
     }
@@ -275,6 +288,7 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddLabel(int taskId, int labelId)
     {
+        if (!await CanAccessTaskAsync(taskId)) return NotFound();
         var result = await _taskService.AddLabelAsync(taskId, labelId);
         return Json(new { success = result.Succeeded, errors = result.Errors });
     }
@@ -283,8 +297,26 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveLabel(int taskId, int labelId)
     {
+        if (!await CanAccessTaskAsync(taskId)) return NotFound();
         var result = await _taskService.RemoveLabelAsync(taskId, labelId);
         return Json(new { success = result.Succeeded, errors = result.Errors });
+    }
+
+    private Task<bool> CanAccessProjectAsync(int id)
+    {
+        var userId = CurrentUserId;
+        var admin = User.IsInRole("Admin");
+        return _uow.Projects.Query().AnyAsync(p => p.Id == id &&
+            (admin || p.OwnerId == userId || p.Members.Any(m => m.UserId == userId)));
+    }
+
+    private Task<bool> CanAccessTaskAsync(int id)
+    {
+        var userId = CurrentUserId;
+        var admin = User.IsInRole("Admin");
+        return _uow.Tasks.Query().AnyAsync(t => t.Id == id && !t.Project.IsDeleted &&
+            (admin || t.CreatedByUserId == userId || t.Assignments.Any(a => a.UserId == userId) ||
+             t.Project.OwnerId == userId || t.Project.Members.Any(m => m.UserId == userId)));
     }
 
     private async Task PopulateDropdownsAsync(TaskFormViewModel vm)
