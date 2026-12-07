@@ -34,7 +34,9 @@ public class ReportService : IReportService
             query = query.Where(t => t.ProjectId == filter.ProjectId.Value);
         }
 
-        var tasks = await query.ToListAsync();
+        if (filter.UserId is { } userId)
+            query = query.Where(t => t.Assignments.Any(a => a.UserId == userId));
+        var tasks = await query.AsNoTracking().ToListAsync();
 
         return tasks.Select(t => new CompletedTasksReportDto
         {
@@ -54,8 +56,11 @@ public class ReportService : IReportService
     {
         var assignments = await _uow.Tasks.Query()
             .Include(t => t.Assignments).ThenInclude(a => a.User)
-            .Where(t => t.CreatedAt >= filter.StartDate && t.CreatedAt <= filter.EndDate)
+            .Where(t => t.CreatedAt >= filter.StartDate && t.CreatedAt <= filter.EndDate &&
+                (!filter.ProjectId.HasValue || t.ProjectId == filter.ProjectId.Value))
+            .AsNoTracking()
             .SelectMany(t => t.Assignments, (task, assignment) => new { task, assignment })
+            .Where(x => filter.UserId == null || x.assignment.UserId == filter.UserId)
             .ToListAsync();
 
         var now = DateTime.UtcNow;
@@ -95,7 +100,8 @@ public class ReportService : IReportService
     {
         var users = await _uow.Departments.Query()
             .SelectMany(d => d.Members)
-            .Where(u => !filter.DepartmentId.HasValue || u.DepartmentId == filter.DepartmentId.Value)
+            .Where(u => (!filter.DepartmentId.HasValue || u.DepartmentId == filter.DepartmentId.Value) &&
+                (filter.UserId == null || u.Id == filter.UserId))
             .ToListAsync();
 
         var now = DateTime.UtcNow;
@@ -104,8 +110,13 @@ public class ReportService : IReportService
         foreach (var user in users)
         {
             var assignments = await _uow.Tasks.Query()
-                .Where(t => t.Assignments.Any(a => a.UserId == user.Id))
+                .Where(t => t.Assignments.Any(a => a.UserId == user.Id) &&
+                    (!filter.ProjectId.HasValue || t.ProjectId == filter.ProjectId.Value) &&
+                    t.CreatedAt >= filter.StartDate && t.CreatedAt <= filter.EndDate)
+                .AsNoTracking()
                 .ToListAsync();
+
+            if (filter.ProjectId.HasValue && assignments.Count == 0) continue;
 
             var completedOnTime = assignments.Count(t =>
                 t.Status == Domain.Enums.TaskStatus.Done &&
@@ -120,7 +131,9 @@ public class ReportService : IReportService
             var overdueNow = assignments.Count(t =>
                 t.DueDate != null && t.DueDate < now && t.Status != Domain.Enums.TaskStatus.Done);
 
-            var commentsPosted = await _uow.Comments.CountAsync(c => c.UserId == user.Id);
+            var commentsPosted = await _uow.Comments.CountAsync(c => c.UserId == user.Id &&
+                (!filter.ProjectId.HasValue || c.TaskItem.ProjectId == filter.ProjectId.Value) &&
+                c.CreatedAt >= filter.StartDate && c.CreatedAt <= filter.EndDate);
 
             result.Add(new EmployeePerformanceReportDto
             {
