@@ -48,8 +48,8 @@ public class AttachmentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id, string returnController, int returnId)
     {
-        await _attachmentService.DeleteAsync(id, CurrentUserId);
-        TempData["StatusMessage"] = "Attachment removed.";
+        var result = await _attachmentService.DeleteAsync(id, CurrentUserId);
+        TempData["StatusMessage"] = result.Succeeded ? "Attachment removed." : string.Join(" ", result.Errors);
 
         return returnController == "Projects"
             ? RedirectToAction("Details", "Projects", new { id = returnId })
