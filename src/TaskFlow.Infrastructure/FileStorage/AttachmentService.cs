@@ -34,7 +34,7 @@ public class AttachmentService : IAttachmentService
         int relatedId,
         string uploadedByUserId)
     {
-        if (file.Length == 0)
+        if (file == null || file.Length == 0)
         {
             return ServiceResult<AttachmentDto>.Failure("The uploaded file is empty.");
         }
@@ -113,11 +113,16 @@ public class AttachmentService : IAttachmentService
             return ServiceResult.Failure("Attachment not found.");
         }
 
+        if (attachment.UploadedByUserId != requestingUserId)
+        {
+            return ServiceResult.Failure("You can only delete your own attachments.");
+        }
+
         // Physical file deletion - resolve full path and remove if present.
         var physicalPath = Path.Combine(_uploadsRootPath, "..", attachment.FilePath);
         var normalizedPath = Path.GetFullPath(physicalPath);
 
-        var uploadsRootFull = Path.GetFullPath(Path.Combine(_uploadsRootPath, ".."));
+        var uploadsRootFull = Path.GetFullPath(_uploadsRootPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (normalizedPath.StartsWith(uploadsRootFull, StringComparison.OrdinalIgnoreCase) && File.Exists(normalizedPath))
         {
             File.Delete(normalizedPath);
