@@ -30,6 +30,12 @@ public class ProjectService : IProjectService
             .Include(p => p.Tasks)
             .AsQueryable();
 
+        if (filter.AccessibleByUserId is { } userId)
+            query = query.Where(p => p.OwnerId == userId || p.Members.Any(m => m.UserId == userId));
+
+        filter.PageNumber = Math.Clamp(filter.PageNumber, 1, 100000);
+        filter.PageSize = Math.Clamp(filter.PageSize, 1, 100);
+
         if (!filter.IncludeArchived)
         {
             query = query.Where(p => !p.IsArchived);
