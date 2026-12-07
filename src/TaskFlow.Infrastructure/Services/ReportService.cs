@@ -107,14 +107,23 @@ public class ReportService : IReportService
         var now = DateTime.UtcNow;
         var result = new List<EmployeePerformanceReportDto>();
 
+        var userIds = users.Select(u => u.Id).ToList();
+        var taskRows = await _uow.Tasks.Query().AsNoTracking()
+            .Where(t => (!filter.ProjectId.HasValue || t.ProjectId == filter.ProjectId.Value) &&
+                t.CreatedAt >= filter.StartDate && t.CreatedAt <= filter.EndDate)
+            .SelectMany(t => t.Assignments, (task, assignment) => new { task, assignment.UserId })
+            .Where(x => userIds.Contains(x.UserId)).ToListAsync();
+        var tasksByUser = taskRows.ToLookup(x => x.UserId, x => x.task);
+        var commentCounts = await _uow.Comments.Query().AsNoTracking()
+            .Where(c => userIds.Contains(c.UserId) &&
+                (!filter.ProjectId.HasValue || c.TaskItem.ProjectId == filter.ProjectId.Value) &&
+                c.CreatedAt >= filter.StartDate && c.CreatedAt <= filter.EndDate)
+            .GroupBy(c => c.UserId).Select(g => new { UserId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.UserId, x => x.Count);
+
         foreach (var user in users)
         {
-            var assignments = await _uow.Tasks.Query()
-                .Where(t => t.Assignments.Any(a => a.UserId == user.Id) &&
-                    (!filter.ProjectId.HasValue || t.ProjectId == filter.ProjectId.Value) &&
-                    t.CreatedAt >= filter.StartDate && t.CreatedAt <= filter.EndDate)
-                .AsNoTracking()
-                .ToListAsync();
+            var assignments = tasksByUser[user.Id].ToList();
 
             if (filter.ProjectId.HasValue && assignments.Count == 0) continue;
 
@@ -131,9 +140,7 @@ public class ReportService : IReportService
             var overdueNow = assignments.Count(t =>
                 t.DueDate != null && t.DueDate < now && t.Status != Domain.Enums.TaskStatus.Done);
 
-            var commentsPosted = await _uow.Comments.CountAsync(c => c.UserId == user.Id &&
-                (!filter.ProjectId.HasValue || c.TaskItem.ProjectId == filter.ProjectId.Value) &&
-                c.CreatedAt >= filter.StartDate && c.CreatedAt <= filter.EndDate);
+            var commentsPosted = commentCounts.GetValueOrDefault(user.Id);
 
             result.Add(new EmployeePerformanceReportDto
             {
