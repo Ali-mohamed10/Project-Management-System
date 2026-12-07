@@ -219,8 +219,8 @@ public class TasksController : Controller
     public async Task<IActionResult> Delete(int id, int projectId)
     {
         if (!await CanAccessTaskAsync(id)) return NotFound();
-        await _taskService.DeleteAsync(id, CurrentUserId);
-        TempData["StatusMessage"] = "Task deleted.";
+        var result = await _taskService.DeleteAsync(id, CurrentUserId);
+        TempData["StatusMessage"] = result.Succeeded ? "Task deleted." : string.Join(" ", result.Errors);
         return RedirectToAction(nameof(Kanban), new { projectId });
     }
 
@@ -255,6 +255,8 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleChecklistItem(int itemId, bool isCompleted)
     {
+        var entity = await _uow.ChecklistItems.GetByIdAsync(itemId);
+        if (entity == null || !await CanAccessTaskAsync(entity.TaskItemId)) return NotFound();
         var result = await _taskService.ToggleChecklistItemAsync(itemId, isCompleted);
         return Json(new { success = result.Succeeded, errors = result.Errors });
     }
@@ -263,6 +265,8 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveChecklistItem(int itemId)
     {
+        var entity = await _uow.ChecklistItems.GetByIdAsync(itemId);
+        if (entity == null || !await CanAccessTaskAsync(entity.TaskItemId)) return NotFound();
         var result = await _taskService.RemoveChecklistItemAsync(itemId);
         return Json(new { success = result.Succeeded, errors = result.Errors });
     }
@@ -280,6 +284,8 @@ public class TasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteComment(int commentId)
     {
+        var entity = await _uow.Comments.GetByIdAsync(commentId);
+        if (entity == null || !await CanAccessTaskAsync(entity.TaskItemId)) return NotFound();
         var result = await _taskService.DeleteCommentAsync(commentId, CurrentUserId);
         return Json(new { success = result.Succeeded, errors = result.Errors });
     }
