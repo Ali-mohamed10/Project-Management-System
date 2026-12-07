@@ -24,7 +24,7 @@ public class ReportsController : Controller
     public async Task<IActionResult> Index(ReportFilterDto filter, string tab = "CompletedTasks")
     {
         if (filter.StartDate > filter.EndDate) return BadRequest("Invalid date range.");
-        if (!User.IsInRole("Admin") && !await CanManageReportAsync(filter.ProjectId)) return Forbid();
+        if (!User.IsInRole("Admin") && filter.ProjectId.HasValue && !await CanManageReportAsync(filter.ProjectId)) return Forbid();
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var admin = User.IsInRole("Admin");
         var projects = await _uow.Projects.Query()
@@ -37,6 +37,8 @@ public class ReportsController : Controller
             ActiveTab = tab,
             Projects = projects.Select(p => (p.Id, p.Name)).ToList()
         };
+
+        if (!admin && !filter.ProjectId.HasValue) return View(vm);
 
         switch (tab)
         {
