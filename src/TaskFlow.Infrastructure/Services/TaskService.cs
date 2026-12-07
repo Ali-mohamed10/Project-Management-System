@@ -33,6 +33,10 @@ public class TaskService : ITaskService
             .Include(t => t.Attachments)
             .AsQueryable();
 
+        filter.PageNumber = Math.Clamp(filter.PageNumber, 1, 100000);
+        filter.PageSize = Math.Clamp(filter.PageSize, 1, 100);
+        query = query.AsNoTracking().AsSplitQuery();
+
         if (filter.ProjectId.HasValue)
         {
             query = query.Where(t => t.ProjectId == filter.ProjectId.Value);
@@ -69,6 +73,7 @@ public class TaskService : ITaskService
 
         var items = await query
             .OrderByDescending(t => t.CreatedAt)
+            .ThenBy(t => t.Id)
             .Skip((filter.PageNumber - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .ToListAsync();
@@ -112,6 +117,13 @@ public class TaskService : ITaskService
 
     public async Task<ServiceResult<int>> CreateAsync(CreateTaskDto dto)
     {
+        if (dto.ParentTaskId.HasValue && !await _uow.Tasks.Query().AnyAsync(t => t.Id == dto.ParentTaskId.Value && t.ProjectId == dto.ProjectId))
+            return ServiceResult<int>.Failure("Parent task must belong to the same project.");
+
+        var labelIds = dto.LabelIds.Distinct().ToList();
+        if (await _uow.Labels.Query().CountAsync(l => labelIds.Contains(l.Id) && l.ProjectId == dto.ProjectId) != labelIds.Count)
+            return ServiceResult<int>.Failure("All labels must belong to the task project.");
+
         var maxOrder = await _uow.Tasks.Query()
             .Where(t => t.ProjectId == dto.ProjectId && t.Status == Domain.Enums.TaskStatus.ToDo)
             .Select(t => (int?)t.BoardOrder)
@@ -306,6 +318,9 @@ public class TaskService : ITaskService
             return ServiceResult.Failure("Task not found.");
         }
 
+        if (!await _uow.Labels.Query().AnyAsync(l => l.Id == labelId && l.ProjectId == task.ProjectId))
+            return ServiceResult.Failure("Label must belong to the task project.");
+
         if (task.TaskLabels.Any(tl => tl.LabelId == labelId))
         {
             return ServiceResult.Failure("Label already applied.");
@@ -344,6 +359,9 @@ public class TaskService : ITaskService
         {
             return ServiceResult<int>.Failure("Task not found.");
         }
+
+        if (string.IsNullOrWhiteSpace(text))
+            return ServiceResult<int>.Failure("Checklist item cannot be empty.");
 
         var maxOrder = await _uow.ChecklistItems.Query()
             .Where(c => c.TaskItemId == taskId)
@@ -395,6 +413,11 @@ public class TaskService : ITaskService
         {
             return ServiceResult<int>.Failure("Task not found.");
         }
+
+        if (string.IsNullOrWhiteSpace(content))
+            return ServiceResult<int>.Failure("Comment cannot be empty.");
+        if (parentCommentId.HasValue && !await _uow.Comments.Query().AnyAsync(c => c.Id == parentCommentId.Value && c.TaskItemId == taskId))
+            return ServiceResult<int>.Failure("Parent comment must belong to the same task.");
 
         var comment = new Comment
         {

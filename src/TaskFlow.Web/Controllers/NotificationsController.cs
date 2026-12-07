@@ -42,7 +42,7 @@ public class NotificationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkRead(int id)
     {
-        await _notificationService.MarkAsReadAsync(id);
+        await _notificationService.MarkAsReadAsync(id, CurrentUserId);
         return Json(new { success = true });
     }
 

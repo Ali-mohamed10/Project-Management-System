@@ -67,6 +67,7 @@ public class UpdateProjectDto
 
 public class ProjectFilterDto
 {
+    public string? AccessibleByUserId { get; set; }
     public string? SearchTerm { get; set; }
     public ProjectStatus? Status { get; set; }
     public int? CategoryId { get; set; }

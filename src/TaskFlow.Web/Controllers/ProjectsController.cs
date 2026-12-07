@@ -30,6 +30,7 @@ public class ProjectsController : Controller
 
     public async Task<IActionResult> Index(ProjectFilterDto filter)
     {
+        filter.AccessibleByUserId = User.IsInRole("Admin") ? null : CurrentUserId;
         var result = await _projectService.GetFilteredAsync(filter);
         var categories = await _uow.Categories.Query().Where(c => c.IsActive).ToListAsync();
 
@@ -43,6 +44,7 @@ public class ProjectsController : Controller
 
     public async Task<IActionResult> Details(int id)
     {
+        if (!await CanAccessProjectAsync(id, false)) return NotFound();
         var project = await _projectService.GetDetailAsync(id);
         if (project == null)
         {
@@ -98,6 +100,7 @@ public class ProjectsController : Controller
     [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> Edit(int id)
     {
+        if (!await CanAccessProjectAsync(id, true)) return NotFound();
         var project = await _projectService.GetDetailAsync(id);
         if (project == null)
         {
@@ -127,6 +130,7 @@ public class ProjectsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(ProjectFormViewModel vm)
     {
+        if (!await CanAccessProjectAsync(vm.Id, true)) return NotFound();
         if (!ModelState.IsValid)
         {
             await PopulateDropdownsAsync(vm);
@@ -162,6 +166,7 @@ public class ProjectsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
+        if (!await CanAccessProjectAsync(id, true)) return NotFound();
         var result = await _projectService.DeleteAsync(id);
         TempData["StatusMessage"] = result.Succeeded ? "Project deleted." : string.Join(" ", result.Errors);
         return RedirectToAction(nameof(Index));
@@ -172,6 +177,7 @@ public class ProjectsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleArchive(int id, bool archive)
     {
+        if (!await CanAccessProjectAsync(id, true)) return NotFound();
         var result = await _projectService.ArchiveAsync(id, archive);
         TempData["StatusMessage"] = result.Succeeded
             ? (archive ? "Project archived." : "Project restored.")
@@ -184,6 +190,7 @@ public class ProjectsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddMember(int projectId, string userId, bool asManager = false)
     {
+        if (!await CanAccessProjectAsync(projectId, true)) return NotFound();
         var result = await _projectService.AddMemberAsync(projectId, userId, asManager);
         TempData["StatusMessage"] = result.Succeeded ? "Member added." : string.Join(" ", result.Errors);
         return RedirectToAction(nameof(Details), new { id = projectId });
@@ -194,9 +201,19 @@ public class ProjectsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveMember(int projectId, string userId)
     {
+        if (!await CanAccessProjectAsync(projectId, true)) return NotFound();
         var result = await _projectService.RemoveMemberAsync(projectId, userId);
         TempData["StatusMessage"] = result.Succeeded ? "Member removed." : string.Join(" ", result.Errors);
         return RedirectToAction(nameof(Details), new { id = projectId });
+    }
+
+    private Task<bool> CanAccessProjectAsync(int id, bool manage)
+    {
+        var userId = CurrentUserId;
+        var admin = User.IsInRole("Admin");
+        return _uow.Projects.Query().AnyAsync(p => p.Id == id &&
+            (admin || p.OwnerId == userId ||
+             p.Members.Any(m => m.UserId == userId && (!manage || m.IsProjectManager))));
     }
 
     private async Task PopulateDropdownsAsync(ProjectFormViewModel vm)

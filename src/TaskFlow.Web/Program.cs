@@ -21,7 +21,7 @@ builder.Host.UseSerilog();
 // MVC + Razor
 builder.Services.AddControllersWithViews();
 
-var uploadsRootPath = Path.Combine(builder.Environment.WebRootPath ?? "wwwroot", "uploads");
+var uploadsRootPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads");
 Directory.CreateDirectory(uploadsRootPath);
 
 builder.Services.AddInfrastructure(builder.Configuration, uploadsRootPath);
@@ -39,6 +39,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Session (used for transient UI state e.g. Kanban filter memory)
+builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromHours(2);
@@ -69,6 +70,16 @@ else
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/uploads") &&
+        !context.Request.Path.StartsWithSegments("/uploads/avatars"))
+    {
+        context.Response.StatusCode = 404;
+        return;
+    }
+    await next();
+});
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -97,7 +108,7 @@ using (var scope = app.Services.CreateScope())
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-        await DatabaseSeeder.SeedAsync(context, userManager, roleManager);
+        await DatabaseSeeder.SeedAsync(context, userManager, roleManager, app.Environment.IsDevelopment());
     }
     catch (Exception ex)
     {

@@ -33,7 +33,7 @@ public interface INotificationService
 
     Task<int> GetUnreadCountAsync(string userId);
 
-    Task MarkAsReadAsync(int notificationId);
+    Task MarkAsReadAsync(int notificationId, string userId);
 
     Task MarkAllAsReadAsync(string userId);
 
