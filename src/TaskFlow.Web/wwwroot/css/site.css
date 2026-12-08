@@ -428,3 +428,71 @@ body {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* Dashboard charts use a bounded responsive container instead of the canvas
+   height attribute, so chart aspect ratios do not stretch narrow screens. */
+.dashboard-chart {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    min-width: 0;
+}
+
+.min-width-0 { min-width: 0; }
+
+.page-content .row > [class*="col-"] { min-width: 0; }
+.page-content .card { min-width: 0; }
+.page-content .table-responsive { border-radius: 0.75rem; }
+.page-content .pagination { flex-wrap: wrap; }
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        left: 0;
+        width: min(var(--tf-sidebar-width), calc(100vw - 3rem));
+    }
+
+    .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background: rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .sidebar-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (min-width: 992px) {
+    .sidebar-backdrop { display: none; }
+}
+
+@media (max-width: 575.98px) {
+    .topbar {
+        padding: 0.6rem 0.85rem;
+        gap: 0.5rem;
+    }
+
+    .topbar-actions { gap: 0.25rem; }
+    .page-content { padding: 1rem; }
+    .page-header { align-items: flex-start; }
+    .page-header h2 { font-size: 1.65rem; overflow-wrap: anywhere; }
+    .page-header .btn { white-space: nowrap; }
+    .dashboard-chart { height: 215px; }
+
+    .notification-panel {
+        width: min(340px, calc(100vw - 1.5rem));
+        max-width: calc(100vw - 1.5rem);
+    }
+
+    .kanban-column {
+        min-width: min(290px, calc(100vw - 3rem));
+        max-width: min(290px, calc(100vw - 3rem));
+    }
+
+    .auth-card { padding: 1.5rem 1.25rem; }
+}
