@@ -15,7 +15,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="app-shell">
-            <nav class="sidebar" id="sidebar">
+            <nav class="sidebar" id="sidebar" aria-label="Main navigation">
                 <div class="sidebar-brand">
                     <i class="fa-solid fa-diagram-project"></i>
                     <span>TaskFlow</span>
@@ -34,9 +34,11 @@
                 </ul>
             </nav>
 
+            <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
             <div class="main-area">
                 <header class="topbar">
-                    <button class="btn btn-sm btn-icon d-lg-none" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+                    <button type="button" class="btn btn-sm btn-icon d-lg-none" id="sidebarToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
 
                     <div class="topbar-search d-none d-md-block">
                         <i class="fa-solid fa-magnifying-glass"></i>

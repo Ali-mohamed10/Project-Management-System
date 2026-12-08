@@ -5,7 +5,7 @@
 
 <div class="page-header">
     <h2>Reports</h2>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a asp-action="ExportPdf" asp-route-reportType="@Model.ActiveTab" asp-route-StartDate="@Model.Filter.StartDate" asp-route-EndDate="@Model.Filter.EndDate" class="btn btn-outline-danger">
             <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
         </a>
@@ -15,7 +15,7 @@
     </div>
 </div>
 
-<ul class="nav nav-tabs mb-3">
+<ul class="nav nav-tabs mb-3 report-tabs">
     <li class="nav-item">
         <a class="nav-link @(Model.ActiveTab == "CompletedTasks" ? "active" : "")" asp-action="Index" asp-route-tab="CompletedTasks">Completed Tasks</a>
     </li>
@@ -48,6 +48,7 @@
 
 <div class="card">
     <div class="card-body p-0">
+        <div class="table-responsive">
         @if (Model.ActiveTab == "CompletedTasks")
         {
             <table class="table mb-0">
@@ -93,5 +94,6 @@
                 </tbody>
             </table>
         }
+        </div>
     </div>
 </div>

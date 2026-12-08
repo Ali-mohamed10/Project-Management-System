@@ -12,27 +12,103 @@
     </a>
 </div>
 
-    <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h6 class="mb-3">Task Status Overview</h6>
-                <canvas id="taskStatusChart" height="220"></canvas>
+<div class="row g-3 mb-3">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon bg-primary"><i class="fa-solid fa-folder-open"></i></div>
+            <div class="min-width-0">
+                <div class="stat-value">@stats.TotalProjects</div>
+                <div class="stat-label">Total Projects</div>
             </div>
         </div>
     </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon bg-info"><i class="fa-solid fa-list-check"></i></div>
+            <div class="min-width-0">
+                <div class="stat-value">@stats.TotalTasks</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon bg-success"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="min-width-0">
+                <div class="stat-value">@stats.CompletedTasks</div>
+                <div class="stat-label">Completed Tasks</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon bg-danger"><i class="fa-solid fa-clock"></i></div>
+            <div class="min-width-0">
+                <div class="stat-value">@stats.OverdueTasks</div>
+                <div class="stat-label">Overdue Tasks</div>
+            </div>
+        </div>
+    </div>
+</div>
 
-    <div class="col-lg-4">
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="mb-3">Task Status Overview</h6>
+                <div class="dashboard-chart"><canvas id="taskStatusChart" aria-label="Task status overview" role="img"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="mb-3">Task Priority Overview</h6>
+                <div class="dashboard-chart"><canvas id="taskPriorityChart" aria-label="Task priority overview" role="img"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
         <div class="card h-100">
             <div class="card-body">
                 <h6 class="mb-3">Completion Trend (14 days)</h6>
-                <canvas id="completionTrendChart" height="220"></canvas>
+                <div class="dashboard-chart"><canvas id="completionTrendChart" aria-label="Task completion trend over 14 days" role="img"></canvas></div>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row g-3">
-    <div class="col-lg-5">
+    <div class="col-12 col-xl-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="mb-3">Project Progress</h6>
+                @if (!projectProgress.Any())
+                {
+                    <p class="text-muted small mb-0">No projects yet.</p>
+                }
+                else
+                {
+                    @foreach (var project in projectProgress)
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between gap-2 mb-1">
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId"
+                                   class="small fw-semibold text-decoration-none text-reset text-break">@project.ProjectName</a>
+                                <span class="small text-muted flex-shrink-0">@project.ProgressPercentage%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar" style="width:@project.ProgressPercentage%;background-color:@project.ColorHex;"
+                                     aria-valuenow="@project.ProgressPercentage" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="text-muted small mt-1">@project.CompletedTasks of @project.TotalTasks tasks completed</div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
         <div class="card h-100">
             <div class="card-body">
                 <h6 class="mb-3">Recent Activity</h6>
@@ -46,12 +122,12 @@
                         @foreach (var a in recentActivity)
                         {
                             <li class="d-flex gap-2 mb-3">
-                                <span class="avatar-circle" style="width:32px;height:32px;font-size:0.8rem;flex-shrink:0;">
+                                <span class="avatar-circle flex-shrink-0" style="width:32px;height:32px;font-size:0.8rem;">
                                     @(a.UserFullName.Length > 0 ? a.UserFullName.Substring(0, 1) : "?")
                                 </span>
-                                <div>
+                                <div class="min-width-0 text-break">
                                     <div class="small"><strong>@a.UserFullName</strong> @a.Description</div>
-                                    <div class="text-muted" style="font-size: 0.75rem;">@a.CreatedAt.ToString("MMM dd, HH:mm")</div>
+                                    <div class="text-muted" style="font-size:0.75rem;">@a.CreatedAt.ToString("MMM dd, HH:mm")</div>
                                 </div>
                             </li>
                         }

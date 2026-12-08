@@ -4,6 +4,12 @@
 
 A full-stack task and project management system built with **ASP.NET Core 8** and **SQL Server**, structured with Clean Architecture.
 
+## Live Demo
+
+[Open the hosted study copy](http://ali-taskflow.runasp.net/)
+
+The hosted site identifies itself as a study copy and credits the original TaskFlow to salmantawfeeq. This attribution should be retained.
+
 ## Features
 
 - Projects, tasks, checklists, labels, categories and comments
