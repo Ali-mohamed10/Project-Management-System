@@ -496,3 +496,18 @@ body {
 
     .auth-card { padding: 1.5rem 1.25rem; }
 }
+
+/* Keep filter tabs readable and confined to their own scroll region. */
+.report-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+.report-tabs .nav-link { white-space: nowrap; }
+
+@media (max-width: 575.98px) {
+    .page-header > .d-flex { flex-wrap: wrap; }
+    .page-header > div:not(.d-flex) { min-width: 0; }
+    .page-content p, .page-content h5, .page-content h6 { overflow-wrap: anywhere; }
+}
