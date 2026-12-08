@@ -56,9 +56,37 @@
     // ---- Mobile sidebar toggle ----
     const sidebarToggleBtn = document.getElementById('sidebarToggle');
     const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
     if (sidebarToggleBtn && sidebar) {
+        function setSidebarOpen(open) {
+            sidebar.classList.toggle('show', open);
+            if (sidebarBackdrop) sidebarBackdrop.classList.toggle('show', open);
+            sidebarToggleBtn.setAttribute('aria-expanded', String(open));
+            sidebarToggleBtn.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+        }
+
         sidebarToggleBtn.addEventListener('click', function () {
-            sidebar.classList.toggle('show');
+            setSidebarOpen(!sidebar.classList.contains('show'));
+        });
+
+        if (sidebarBackdrop) {
+            sidebarBackdrop.addEventListener('click', function () { setSidebarOpen(false); });
+        }
+
+        sidebar.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () { setSidebarOpen(false); });
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && sidebar.classList.contains('show')) {
+                setSidebarOpen(false);
+                sidebarToggleBtn.focus();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 992) setSidebarOpen(false);
         });
     }
 
