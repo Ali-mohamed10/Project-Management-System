@@ -21,12 +21,12 @@
                     <span>TaskFlow</span>
                 </div>
                 <ul class="sidebar-nav">
-                    <li><a asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a></li>
-                    <li><a asp-controller="Projects" asp-action="Index"><i class="fa-solid fa-folder-open"></i><span>Projects</span></a></li>
-                    <li><a asp-controller="Tasks" asp-action="MyTasks"><i class="fa-solid fa-list-check"></i><span>My Tasks</span></a></li>
-                    <li><a asp-controller="Tasks" asp-action="Calendar"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></a></li>
-                    <li><a asp-controller="Teams" asp-action="Index"><i class="fa-solid fa-people-group"></i><span>Teams</span></a></li>
-                    <li><a asp-controller="Reports" asp-action="Index"><i class="fa-solid fa-chart-line"></i><span>Reports</span></a></li>
+                    <li><a asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a></li>
+                    <li><a asp-area="" asp-controller="Projects" asp-action="Index"><i class="fa-solid fa-folder-open"></i><span>Projects</span></a></li>
+                    <li><a asp-area="" asp-controller="Tasks" asp-action="MyTasks"><i class="fa-solid fa-list-check"></i><span>My Tasks</span></a></li>
+                    <li><a asp-area="" asp-controller="Tasks" asp-action="Calendar"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></a></li>
+                    <li><a asp-area="" asp-controller="Teams" asp-action="Index"><i class="fa-solid fa-people-group"></i><span>Teams</span></a></li>
+                    <li><a asp-area="" asp-controller="Reports" asp-action="Index"><i class="fa-solid fa-chart-line"></i><span>Reports</span></a></li>
                     @if (User.IsInRole("Admin"))
                     {
                         <li><a asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="fa-solid fa-user-shield"></i><span>Admin Panel</span></a></li>
@@ -68,11 +68,11 @@
                                 <span class="avatar-circle">@(User.Identity?.Name?.Substring(0, 1).ToUpper())</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
-                                <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="fa-solid fa-key me-2"></i>Change Password</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword"><i class="fa-solid fa-key me-2"></i>Change Password</a></li>
                                 <li><hr class="dropdown-divider" /></li>
                                 <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
                                     </form>
